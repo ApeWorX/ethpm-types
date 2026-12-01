@@ -39,6 +39,75 @@ class TestABIType:
         abi = ABIType(name="foo", type=type_, components=[ABIType(name="bar", type="string")])
         assert abi.canonical_type == expected
 
+    @pytest.mark.parametrize(
+        "type_,expected",
+        [
+            ("uint256[]", True),
+            ("uint8[3]", True),
+            ("uint256[][]", True),
+            ("uint256[2][]", True),
+            ("tuple[]", True),
+            ("uint256", False),
+            ("string", False),
+            ("bytes32", False),
+            ("tuple", False),
+        ],
+    )
+    def test_is_array(self, type_, expected):
+        abi = ABIType(name="foo", type=type_)
+        assert abi.is_array is expected
+
+    @pytest.mark.parametrize(
+        "type_,expected",
+        [
+            ("uint256[]", "uint256"),
+            ("uint8[3]", "uint8"),
+            ("uint256[][]", "uint256[]"),
+            ("uint256[2][]", "uint256[2]"),
+            ("uint256[][2]", "uint256[]"),
+            ("address[1][2][3]", "address[1][2]"),
+        ],
+    )
+    def test_array_type(self, type_, expected):
+        abi = ABIType(name="foo", type=type_)
+        actual = abi.array_type
+        assert isinstance(actual, ABIType)
+        assert actual.type == expected
+        assert actual.is_array is expected.endswith("]")
+
+    @pytest.mark.parametrize("type_", ("uint256", "string", "bytes32", "tuple"))
+    def test_array_type_when_not_array(self, type_):
+        abi = ABIType(name="foo", type=type_)
+        assert abi.array_type is None
+
+    @pytest.mark.parametrize(
+        "type_,internal_type,expected,expected_internal_type",
+        [
+            ("tuple[]", "struct Foo.Bar[]", "tuple", "struct Foo.Bar"),
+            ("tuple[3]", "struct Foo.Bar[3]", "tuple", "struct Foo.Bar"),
+            ("tuple[2][]", "struct Foo.Bar[2][]", "tuple[2]", "struct Foo.Bar[2]"),
+            ("tuple[]", None, "tuple", None),
+        ],
+    )
+    def test_array_type_when_tuple_array(
+        self, type_, internal_type, expected, expected_internal_type
+    ):
+        components = [ABIType(name="bar", type="string"), ABIType(name="baz", type="uint256[]")]
+        abi = ABIType(name="foo", type=type_, components=components, internalType=internal_type)
+        actual = abi.array_type
+        assert isinstance(actual, ABIType)
+        assert actual.type == expected
+        assert actual.components == components
+        assert actual.internal_type == expected_internal_type
+        assert actual.canonical_type == abi.canonical_type[: abi.canonical_type.rindex("[")]
+
+    def test_array_type_when_event_abi_type(self):
+        abi = EventABIType(name="foo", type="address[]", indexed=True)
+        actual = abi.array_type
+        assert isinstance(actual, EventABIType)
+        assert actual.type == "address"
+        assert actual.indexed is True
+
     def test_model_dump(self):
         abi = ABIType(name="foo", type="string", internalType="string")
         actual = abi.model_dump()
