@@ -82,9 +82,11 @@ data-aria-dark="Switch to auto color mode">
     </button>
     <div class="sy-scrollbar sy-rside-inner px-6 xl:top-16 xl:sticky xl:pl-0 pt-6 pb-4"><div class="localtoc"><h3>On this page</h3><ul>
 <li><a class="reference internal" href="#ethpm_types.abi.ABIType"><code class="docutils literal notranslate"><span class="pre">ABIType</span></code></a><ul>
+<li><a class="reference internal" href="#ethpm_types.abi.ABIType.array_type"><code class="docutils literal notranslate"><span class="pre">ABIType.array_type</span></code></a></li>
 <li><a class="reference internal" href="#ethpm_types.abi.ABIType.canonical_type"><code class="docutils literal notranslate"><span class="pre">ABIType.canonical_type</span></code></a></li>
 <li><a class="reference internal" href="#ethpm_types.abi.ABIType.components"><code class="docutils literal notranslate"><span class="pre">ABIType.components</span></code></a></li>
 <li><a class="reference internal" href="#ethpm_types.abi.ABIType.internal_type"><code class="docutils literal notranslate"><span class="pre">ABIType.internal_type</span></code></a></li>
+<li><a class="reference internal" href="#ethpm_types.abi.ABIType.is_array"><code class="docutils literal notranslate"><span class="pre">ABIType.is_array</span></code></a></li>
 <li><a class="reference internal" href="#ethpm_types.abi.ABIType.name"><code class="docutils literal notranslate"><span class="pre">ABIType.name</span></code></a></li>
 <li><a class="reference internal" href="#ethpm_types.abi.ABIType.signature"><code class="docutils literal notranslate"><span class="pre">ABIType.signature</span></code></a></li>
 <li><a class="reference internal" href="#ethpm_types.abi.ABIType.type"><code class="docutils literal notranslate"><span class="pre">ABIType.type</span></code></a></li>
@@ -236,6 +238,15 @@ data-aria-dark="Switch to auto color mode">
 <dt class="sig sig-object py" id="ethpm_types.abi.ABIType">
 <em class="property"><span class="pre">class</span><span class="w"> </span></em><span class="sig-prename descclassname"><span class="pre">ethpm_types.abi.</span></span><span class="sig-name descname"><span class="pre">ABIType</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="o"><span class="pre">*</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">name</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">None</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">type</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference internal" href="#ethpm_types.abi.ABIType" title="ethpm_types.abi.ABIType"><span class="pre">ABIType</span></a></span></em>, <em class="sig-param"><span class="n"><span class="pre">components</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">list</span><span class="p"><span class="pre">[</span></span><a class="reference internal" href="#ethpm_types.abi.ABIType" title="ethpm_types.abi.ABIType"><span class="pre">ABIType</span></a><span class="p"><span class="pre">]</span></span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">None</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">internalType</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">None</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="o"><span class="pre">**</span></span><span class="n"><span class="pre">extra_data</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">Any</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#ethpm_types.abi.ABIType" title="Link to this definition">#</a></dt>
 <dd><dl class="py property">
+<dt class="sig sig-object py" id="ethpm_types.abi.ABIType.array_type">
+<em class="property"><span class="pre">property</span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">array_type</span></span><em class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference internal" href="#ethpm_types.abi.ABIType" title="ethpm_types.abi.ABIType"><span class="pre">ABIType</span></a><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">None</span></em><a class="headerlink" href="#ethpm_types.abi.ABIType.array_type" title="Link to this definition">#</a></dt>
+<dd><p>The type of the items in the array, or <code class="docutils literal notranslate"><span class="pre">None</span></code> if the type
+is not an array. Only the last dimension is removed, so the
+array type of <code class="docutils literal notranslate"><span class="pre">uint256[][]</span></code> is <code class="docutils literal notranslate"><span class="pre">uint256[]</span></code>. The array type
+of <code class="docutils literal notranslate"><span class="pre">tuple[]</span></code> is a <code class="docutils literal notranslate"><span class="pre">tuple</span></code> with the same components.</p>
+</dd></dl>
+
+<dl class="py property">
 <dt class="sig sig-object py" id="ethpm_types.abi.ABIType.canonical_type">
 <em class="property"><span class="pre">property</span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">canonical_type</span></span><em class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">str</span></em><a class="headerlink" href="#ethpm_types.abi.ABIType.canonical_type" title="Link to this definition">#</a></dt>
 <dd><p>The low-level type recognized by the virtual machine.
@@ -255,6 +266,13 @@ Tuples and structs tend to have this field.</p>
 <span class="sig-name descname"><span class="pre">internal_type</span></span><em class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">str</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">None</span></em><a class="headerlink" href="#ethpm_types.abi.ABIType.internal_type" title="Link to this definition">#</a></dt>
 <dd><p>Another name for the type. Sometimes, compilers are able to populate
 this field with the struct or enum name.</p>
+</dd></dl>
+
+<dl class="py property">
+<dt class="sig sig-object py" id="ethpm_types.abi.ABIType.is_array">
+<em class="property"><span class="pre">property</span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">is_array</span></span><em class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">bool</span></em><a class="headerlink" href="#ethpm_types.abi.ABIType.is_array" title="Link to this definition">#</a></dt>
+<dd><p><code class="docutils literal notranslate"><span class="pre">True</span></code> if the type is an array, such as <code class="docutils literal notranslate"><span class="pre">uint256[]</span></code>,
+<code class="docutils literal notranslate"><span class="pre">uint8[3]</span></code> or <code class="docutils literal notranslate"><span class="pre">tuple[][2]</span></code>.</p>
 </dd></dl>
 
 <dl class="py attribute">
