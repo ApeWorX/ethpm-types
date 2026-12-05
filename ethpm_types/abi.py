@@ -78,6 +78,40 @@ class ABIType(BaseModel):
 
         return f"{self.canonical_type} {self.name}" if self.name else self.canonical_type
 
+    @property
+    def is_array(self) -> bool:
+        """
+        ``True`` if the type is an array, such as ``uint256[]``,
+        ``uint8[3]`` or ``tuple[][2]``.
+        """
+
+        if isinstance(self.type, ABIType):
+            return self.type.is_array
+
+        return self.type.endswith("]")
+
+    @property
+    def array_type(self) -> "ABIType | None":
+        """
+        The type of the items in the array, or ``None`` if the type
+        is not an array. Only the last dimension is removed, so the
+        array type of ``uint256[][]`` is ``uint256[]``. The array type
+        of ``tuple[]`` is a ``tuple`` with the same components.
+        """
+
+        if not self.is_array:
+            return None
+
+        elif isinstance(self.type, ABIType):
+            return self.type.array_type
+
+        update: dict[str, Any] = {"type": self.type[: self.type.rindex("[")]}
+        if self.internal_type and self.internal_type.endswith("]"):
+            # Keep the internal type in sync, e.g. ``struct Foo[]`` -> ``struct Foo``.
+            update["internal_type"] = self.internal_type[: self.internal_type.rindex("[")]
+
+        return self.model_copy(update=update)
+
 
 class EventABIType(ABIType):
     """
