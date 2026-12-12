@@ -398,6 +398,7 @@ def encode_topic_value(abi_type, value) -> str | list[str] | None:
     """
     Encode a single topic.
 
+    Indexed value types are stored as their ABI word, so a ``bytesN`` topic is right-padded.
     Indexed arrays, structs, ``string`` and ``bytes`` are stored as the keccak256 of their
     in-place encoding (see "Encoding of Indexed Event Parameters" in the Solidity ABI spec).
     A list of values means "any of these". For an array or struct type, a list that is a valid
@@ -438,7 +439,16 @@ def encode_topic_value(abi_type, value) -> str | list[str] | None:
 
         return encode_hex(keccak(encode_packed([type_str], [value])))
 
-    # Value types, or an already-hashed array or struct topic.
+    elif isinstance(value, str) and not is_array_or_struct and parsed.base == "bytes":
+        # ``bytesN`` only encodes from bytes.
+        value = HexBytes(value)
+
+    if is_encodable(type_str, value):
+        # Value types are stored as their ABI word, so ``bytesN`` is right-padded.
+        return encode_hex(encode([type_str], [value]))
+
+    # A loose value, such as a short hex-str address, or an already-hashed
+    # array or struct topic.
     return HexStr32.__eth_pydantic_validate__(value, pad=PadDirection.LEFT)
 
 

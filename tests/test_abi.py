@@ -403,6 +403,70 @@ class TestEventABI:
         # The topic itself, e.g. a decoded log value, passes through as-is.
         assert event.encode_topics({"foo": HexBytes(topic)})[1] == topic
 
+    # Topics emitted by a solc 0.8.30 contract (`emit Foo(value, 0)`).
+    @pytest.mark.parametrize(
+        "type_,value,topic",
+        [
+            (
+                "bytes4",
+                HexBytes("0xbb35783b"),
+                "0xbb35783b00000000000000000000000000000000000000000000000000000000",
+            ),
+            (
+                "bytes4",
+                "0xbb35783b",
+                "0xbb35783b00000000000000000000000000000000000000000000000000000000",
+            ),
+            (
+                "bytes1",
+                HexBytes("0x07"),
+                "0x0700000000000000000000000000000000000000000000000000000000000000",
+            ),
+            (
+                "bytes32",
+                HexBytes(f"0x{'11' * 32}"),
+                "0x1111111111111111111111111111111111111111111111111111111111111111",
+            ),
+            (
+                "int8",
+                -1,
+                "0xffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+            ),
+            (
+                "int256",
+                -1,
+                "0xffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+            ),
+            (
+                "uint256",
+                5,
+                "0x0000000000000000000000000000000000000000000000000000000000000005",
+            ),
+            (
+                "address",
+                "0xc627dafb1c8c8f28fbbb560ff4d3c85f602d4a69",
+                "0x000000000000000000000000c627dafb1c8c8f28fbbb560ff4d3c85f602d4a69",
+            ),
+            (
+                "bool",
+                True,
+                "0x0000000000000000000000000000000000000000000000000000000000000001",
+            ),
+        ],
+    )
+    def test_encode_topics_value_types(self, type_, value, topic):
+        event = EventABI(
+            name="Foo",
+            inputs=[
+                EventABIType(name="foo", indexed=True, type=type_),
+                EventABIType(name="marker", type="uint256"),
+            ],
+        )
+        actual = event.encode_topics({"foo": value})
+        assert actual[1] == topic
+        # The topic itself, e.g. a decoded log value, passes through as-is.
+        assert event.encode_topics({"foo": HexBytes(topic)})[1] == topic
+
     def test_encode_topics_multiple_array_values(self):
         event = EventABI.from_signature("Arr(uint256[2] indexed xs, uint256 marker)")
         actual = event.encode_topics({"xs": [[7, 9], [1, 2]]})
