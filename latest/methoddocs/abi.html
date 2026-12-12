@@ -676,6 +676,15 @@ a more useful-looking signature.</p>
 <dt class="sig sig-object py" id="ethpm_types.abi.encode_topic_value">
 <span class="sig-prename descclassname"><span class="pre">ethpm_types.abi.</span></span><span class="sig-name descname"><span class="pre">encode_topic_value</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">abi_type</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">value</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">str</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">list</span><span class="p"><span class="pre">[</span></span><span class="pre">str</span><span class="p"><span class="pre">]</span></span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">None</span></span></span><a class="headerlink" href="#ethpm_types.abi.encode_topic_value" title="Link to this definition">#</a></dt>
 <dd><p>Encode a single topic.</p>
+<p>Indexed value types are stored as their ABI word, so a <code class="docutils literal notranslate"><span class="pre">bytesN</span></code> topic is right-padded.
+Indexed arrays, structs, <code class="docutils literal notranslate"><span class="pre">string</span></code> and <code class="docutils literal notranslate"><span class="pre">bytes</span></code> are stored as the keccak256 of their
+in-place encoding (see “Encoding of Indexed Event Parameters” in the Solidity ABI spec).
+A list of values means “any of these”. For an array or struct type, a list that is a valid
+value of that type is the value itself, so pass a list of values (e.g. <code class="docutils literal notranslate"><span class="pre">[[1,</span> <span class="pre">2],</span> <span class="pre">[3,</span> <span class="pre">4]]</span></code>)
+to match any of them. This means a list of <code class="docutils literal notranslate"><span class="pre">bytes</span></code> topic hashes for a <code class="docutils literal notranslate"><span class="pre">bytes32[]</span></code> or
+<code class="docutils literal notranslate"><span class="pre">bytes[]</span></code> input, or of hex-str hashes for a <code class="docutils literal notranslate"><span class="pre">string[]</span></code> input, is read as the array. A
+32-byte <code class="docutils literal notranslate"><span class="pre">bytes</span></code> value for an array, struct or <code class="docutils literal notranslate"><span class="pre">string</span></code> type is taken as the
+already-hashed topic.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
