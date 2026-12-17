@@ -423,6 +423,54 @@ class TestEventABI:
         ]
         assert actual == expected
 
+    def test_encode_topics_anonymous_omits_signature_topic(self):
+        # Same shape as `event Anon(uint256 indexed a, address indexed b, uint256 c) anonymous`.
+        inputs = [
+            EventABIType(name="a", type="uint256", indexed=True),
+            EventABIType(name="b", type="address", indexed=True),
+            EventABIType(name="c", type="uint256", indexed=False),
+        ]
+        anon = EventABI(name="Anon", inputs=inputs, anonymous=True)
+        named = EventABI(name="Named", inputs=inputs, anonymous=False)
+        values = {"a": 42, "b": "0x000000000000000000000000000000000000bEEF", "c": 7}
+        indexed = [
+            "0x000000000000000000000000000000000000000000000000000000000000002a",
+            "0x000000000000000000000000000000000000000000000000000000000000beef",
+        ]
+
+        assert anon.encode_topics(values) == indexed
+        # The signature hash is topic0 only for the non-anonymous control.
+        assert named.encode_topics(values) == [
+            "0x648f1ce7997cc1a1762202f1332badf55ef378c5044562110af5f0d9207e8ba4",
+            *indexed,
+        ]
+        # No indexed values, or only the non-indexed arg: nothing to filter on.
+        assert anon.encode_topics({}) == []
+        assert anon.encode_topics({"c": 7}) == []
+        assert EventABI(name="Empty", anonymous=True).encode_topics({}) == []
+        # A leading wildcard stays. A trailing one is dropped. "Any of" starts at topics[0].
+        assert anon.encode_topics({"b": values["b"]}) == [None, indexed[1]]
+        assert anon.encode_topics({"a": 42}) == [indexed[0]]
+        assert anon.encode_topics({"a": [0, 1]}) == [
+            [
+                "0x0000000000000000000000000000000000000000000000000000000000000000",
+                "0x0000000000000000000000000000000000000000000000000000000000000001",
+            ]
+        ]
+
+    def test_encode_topics_anonymous_indexed_reference_type(self):
+        # Same topic as test_encode_topics_indexed_reference_types, at topics[0].
+        event = EventABI(
+            name="Foo",
+            anonymous=True,
+            inputs=[
+                EventABIType(name="foo", type="uint256[2]", indexed=True),
+                EventABIType(name="marker", type="uint256"),
+            ],
+        )
+        topic = "0xae6299332bcd708cd60e3a8defa55de28078a50a4cf2b3de3a546253240ff9e1"
+        assert event.encode_topics({"foo": [7, 9]}) == [topic]
+
     # Topics emitted by a solc 0.8.30 contract (`emit Foo(value, 0)`).
     @pytest.mark.parametrize(
         "ipt,value,topic",
