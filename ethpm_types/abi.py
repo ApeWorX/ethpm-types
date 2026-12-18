@@ -402,7 +402,8 @@ class EventABI(BaseABI):
         """
         Encode the given input data into a topics list, useful for log-filtering.
         Missing topics correspond to None values in the returns list, which work
-        as wildcards in eth_getLogs.
+        as wildcards in eth_getLogs. Anonymous events have no signature topic, so
+        their indexed arguments start at ``topics[0]``.
 
         Args:
             inputs (dict[str, Any]): Input data that will be encoded.
@@ -410,7 +411,11 @@ class EventABI(BaseABI):
         Returns:
             list[Optional[str]]: Encoded topics.
         """
-        topics: list[str | list[str] | None] = [str(to_hex(HexBytes(keccak(text=self.selector))))]
+        # Anonymous events omit keccak(signature). Indexed args occupy topics[0..].
+        topics: list[str | list[str] | None] = []
+        if not self.anonymous:
+            topics.append(str(to_hex(HexBytes(keccak(text=self.selector)))))
+
         for ipt in self.inputs:
             if not ipt.indexed:
                 continue
@@ -424,7 +429,8 @@ class EventABI(BaseABI):
                 topics.append(None)
 
         # Remove trailing wildcards, since they don't do anything.
-        while topics[-1] is None:
+        # An anonymous event with no indexed values leaves this list empty.
+        while topics and topics[-1] is None:
             topics.pop()
 
         return topics
