@@ -158,12 +158,16 @@ def _parse_signature_inputs(abi_str: str) -> list[tuple[str, str, str]]:
             continue
 
         elif character == "(":
-            # Is a tuple. Find the end of the tuple.
+            # Commas inside nested tuples still belong to this input.
             type_ = "("
-            end_tuple = None
-            while end_tuple != ")":
-                end_tuple = characters.pop(0)
-                type_ = f"{type_}{end_tuple}"
+            depth = 1
+            while depth:
+                character = characters.pop(0)
+                type_ += character
+                if character == "(":
+                    depth += 1
+                elif character == ")":
+                    depth -= 1
 
         elif working_on == "type":
             type_ = f"{type_}{character}"

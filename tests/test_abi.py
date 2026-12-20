@@ -217,6 +217,18 @@ class TestEventABI:
         assert event.inputs[2].indexed is False
         assert event.inputs[2].type == "uint256"
 
+    def test_from_signature_with_indexed_nested_tuple(self):
+        event = EventABI.from_signature(
+            "Settled(((address,uint256),uint256) indexed order, bytes32 salt)"
+        )
+        order, salt = event.inputs
+        assert order.type == "((address,uint256),uint256)"
+        assert order.name == "order"
+        assert order.indexed
+        assert salt.type == "bytes32"
+        assert salt.name == "salt"
+        assert not salt.indexed
+
     def test_from_signature_with_nameless_param(self):
         signature = "Transfer(address indexed from, address indexed to, uint256 value, uint)"
         event = EventABI.from_signature(signature)
@@ -622,6 +634,15 @@ class TestMethodABI:
             ],
         )
         assert abi.selector == "fixed2d((uint256,uint256)[2][3])"
+
+    def test_from_signature_with_nested_tuple_array(self):
+        method = MethodABI.from_signature(
+            "submit(((address,uint256),uint256)[] orders, bytes32 salt)"
+        )
+        assert [(i.type, i.name) for i in method.inputs] == [
+            ("((address,uint256),uint256)[]", "orders"),
+            ("bytes32", "salt"),
+        ]
 
     def test_from_signature(self):
         signature = "transfer(address to, uint256 value)"
