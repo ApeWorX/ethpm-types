@@ -1,6 +1,6 @@
 from ethpm_types import EventABI
 from ethpm_types.abi import EventABIType
-from ethpm_types.utils import compute_checksum, parse_signature
+from ethpm_types.utils import compute_checksum, parse_signature, stringify_dict_for_hash
 
 
 def test_compute_checksum():
@@ -85,3 +85,14 @@ def test_parse_signature_multiple_inputs():
         [],
     )
     assert actual == expected
+
+
+def test_parse_signature_empty_outputs():
+    name, inputs, outputs = parse_signature("foo() -> ()")
+    assert name == "foo"
+    assert inputs == []
+    assert outputs == []
+
+
+def test_stringify_dict_for_hash_empty_include():
+    assert stringify_dict_for_hash({"a": 1, "b": 2}, include=[]) == "{}"
