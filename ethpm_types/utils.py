@@ -71,7 +71,7 @@ def stringify_dict_for_hash(
         str
     """
 
-    if include:
+    if include is not None:
         data = {k: v for k, v in data.items() if k in include}
     if exclude:
         data = {k: v for k, v in data.items() if k not in exclude}
@@ -115,7 +115,8 @@ def parse_signature(sig: str) -> tuple[str, list[tuple[str, str, str]], list[str
 
     if outputs_maybe:
         for outtyp in outputs_maybe.strip("()").split(","):
-            outputs.append(outtyp.strip())
+            if stripped := outtyp.strip():
+                outputs.append(stripped)
 
     return (name, inputs, outputs)
 
