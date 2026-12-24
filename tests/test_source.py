@@ -118,6 +118,11 @@ def test_content(content, content_raw):
         (3, lines[2]),
     ]
     assert [x for x in content][:3] == lines[:3]
+    # Open-ended slices include the last line.
+    assert content[:] == lines
+    assert content[2:] == lines[1:]
+    assert content[length:] == [lines[-1]]
+    assert content[:3] == lines[:2]
 
 
 def test_content_chunk(content_raw):
@@ -131,6 +136,9 @@ def test_content_chunk(content_raw):
     assert content.begin_lineno == 7
     assert content.end_lineno == 9
     assert len(content) == 3
+    assert content[:] == chunk
+    assert content[8:] == chunk[1:]
+    assert content[:9] == chunk[:2]
 
 
 def test_content_from_str():
@@ -207,6 +215,9 @@ def test_content_from_root_path():
 def test_content_validate_empty(val):
     content = Content.model_validate(val)
     assert content.model_validate(val) == Content(root={})
+    assert content[:] == []
+    assert content[1:] == []
+    assert content[:1] == []
 
 
 def test_contract_source(vyper_contract, source, source_base):

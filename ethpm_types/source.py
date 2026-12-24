@@ -172,8 +172,9 @@ class Content(RootModel[dict[int, str]]):
 
         # Handle slice of linenos.
         numbers = self.line_numbers
-        start = numbers[0] if lineno.start is None else lineno.start
-        stop = numbers[-1] if lineno.stop is None else lineno.stop
+        start = self.begin_lineno if lineno.start is None else lineno.start
+        # NOTE: `stop` is exclusive, so go one past the end to include the last line.
+        stop = self.end_lineno + 1 if lineno.stop is None else lineno.stop
         lines = []
         for no in numbers:
             if start <= no < stop:
